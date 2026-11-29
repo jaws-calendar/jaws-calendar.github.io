@@ -44,6 +44,7 @@ body.edit .d:not(.e){cursor:pointer}
 .d.s{background:var(--shift);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px var(--shift-hi)}
 .d.h{background:linear-gradient(135deg,var(--off) 50%,var(--shift) 50%);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px var(--shift-hi)}
 .d.h1{background:linear-gradient(135deg,var(--shift) 50%,var(--off) 50%);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px var(--shift-hi)}
+.d.l::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#4fc3c9}
 .d.p{opacity:.4}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:0;font-size:.9rem;line-height:1.6;color:var(--muted)}
 .sum b{color:var(--text)}
@@ -78,13 +79,14 @@ footer{text-align:center;color:#5d5b62;font-size:.7rem;padding:8px 0 24px}
     <span><i style="background:linear-gradient(135deg,var(--shift) 50%,var(--off) 50%)"></i>полсмены: первая половина дня</span>
     <span><i style="background:linear-gradient(135deg,var(--off) 50%,var(--shift) 50%)"></i>полсмены: вторая половина дня</span>
     <span><i style="background:none;border:1.5px dashed var(--amber)"></i>отличие от графика 2/2</span>
+<span><i style="background:#4fc3c9;border-radius:50%;width:9px;height:9px;margin:0 8px 0 3px;vertical-align:0"></i>изменено только на этом устройстве</span>
   </div>
   <div class="sum" id="sum"></div>
 </main>
 <footer>Календарь смен · v<span id="ver"></span></footer>
 <div id="ov" hidden></div>
 <script>
-const VERSION="1.13";
+const VERSION="1.14";
 const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const START=Date.UTC(2026,10,1); // с 1 ноября: 2 через 2
@@ -100,13 +102,14 @@ function base(y,m,d){
   const n=Math.round((Date.UTC(y,m,d)-START)/864e5);
   return ((n%4)+4)%4<2?1:0;
 }
+function srv(y,m,d){const k=key(y,m,d);return k in OVERRIDES?OVERRIDES[k]:base(y,m,d)}
 function val(y,m,d){const k=key(y,m,d);return k in edits?edits[k]:k in OVERRIDES?OVERRIDES[k]:base(y,m,d)}
 function monthData(y,m){
   const dim=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
   let cnt=0;const notes=[],days=[];
   for(let d=1;d<=dim;d++){
-    const v=val(y,m,d),b=base(y,m,d),dev=v!==b;
-    cnt+=Math.abs(v);days.push({d,v,dev});
+    const v=val(y,m,d),b=base(y,m,d),dev=v!==b,k=key(y,m,d),loc=k in edits&&edits[k]!==srv(y,m,d);
+    cnt+=Math.abs(v);days.push({d,v,dev,loc});
     if(dev) notes.push(v===.5?"½ "+d+" (2-я)":v===-.5?"½ "+d+" (1-я)":(v>b?"+":"−")+d);
   }
   return {y,m,lead,cnt,notes,days};
@@ -129,7 +132,7 @@ function render(){
   for(let i=single?cur:from;i<=(single?cur:to);i++){
     const y=Math.floor(i/12),m=i%12,md=monthData(y,m);
     let cells=WD.map((w,j)=>`<div class="wd${j>4?" we":""}">${w}</div>`).join("")+'<div class="d e"></div>'.repeat(md.lead);
-    md.days.forEach(x=>{cells+=`<div class="d${x.v===1?" s":x.v===.5?" h":x.v===-.5?" h1":""}${x.dev?" v":""}${key(y,m,x.d)<TK?" p":""}" data-k="${key(y,m,x.d)}">${x.d}</div>`});
+    md.days.forEach(x=>{cells+=`<div class="d${x.v===1?" s":x.v===.5?" h":x.v===-.5?" h1":""}${x.dev?" v":""}${x.loc?" l":""}${key(y,m,x.d)<TK?" p":""}" data-k="${key(y,m,x.d)}">${x.d}</div>`});
     html+=`<section class="month"><div class="mh"><h2>${MONTHS[m]} ${y}</h2><span>смен: ${fmt(md.cnt)}</span></div><div class="days">${cells}</div>${md.notes.length?'<div class="note"><b>Отличия от 2/2:</b> '+md.notes.join(", ")+'</div>':""}</section>`;
   }
   grid.innerHTML=html;upd();
