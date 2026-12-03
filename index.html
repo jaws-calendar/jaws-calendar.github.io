@@ -86,7 +86,7 @@ footer{text-align:center;color:#5d5b62;font-size:.7rem;padding:8px 0 24px}
 <footer>Календарь смен · v<span id="ver"></span></footer>
 <div id="ov" hidden></div>
 <script>
-const VERSION="1.15";
+const VERSION="1.16";
 const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const START=Date.UTC(2026,10,1); // с 1 ноября: 2 через 2
@@ -116,7 +116,7 @@ function monthData(y,m){
 }
 const fmt=n=>String(n).replace(".",",");
 const LO=2026*12+10,HI=2027*12+11;
-let from=2026*12+10,to=2027*12+1;
+let from=2026*12+11,to=2027*12+2;
 let single=false,cur=from;
 const now=new Date(),TK=key(now.getFullYear(),now.getMonth(),now.getDate()),NM=now.getFullYear()*12+now.getMonth();
 if(NM>=from&&NM<=to)cur=NM;
