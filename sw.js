@@ -1,6 +1,6 @@
 // Сервис-воркер: работа без интернета. При смене версии приложения меняйте CACHE.
-const CACHE="shiftcal-v1.16";
-const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const CACHE="shiftcal-v1.18";
+const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","corgi.webp"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
 });
